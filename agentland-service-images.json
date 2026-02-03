@@ -1,0 +1,12 @@
+﻿[
+  {
+    "service": "langbot",
+    "dockerfile": "Dockerfile",
+    "image": "agentland/project-575321313-langbot:4.8.3"
+  },
+  {
+    "service": "langbot-plugin-runtime",
+    "dockerfile": "Dockerfile",
+    "image": "agentland/project-575321313-langbot-plugin-runtime:4.8.3"
+  }
+]

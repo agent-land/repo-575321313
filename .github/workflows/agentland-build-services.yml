@@ -1,0 +1,36 @@
+﻿name: AgentLand Workflow
+
+on:
+  workflow_dispatch:
+
+env:
+  DOCKER_USERNAME: agentland
+  PROJECT_ID: 575321313
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service:
+        - name: langbot
+          path: .
+          tag: 4.8.3
+        - name: langbot-plugin-runtime
+          path: .
+          tag: 4.8.3
+    steps:
+    - uses: actions/checkout@v6
+
+    - name: Build image
+      run: |
+        docker build \
+          -f ${{ matrix.service.path }}/Dockerfile \
+          -t ${{ env.DOCKER_USERNAME }}/project-${{ env.PROJECT_ID }}-${{ matrix.service.name }}:${{ matrix.service.tag }} \
+          ${{ matrix.service.path }}
+
+    - name: Log in to Docker Hub
+      run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u ${{ env.DOCKER_USERNAME }} --password-stdin
+
+    - name: Push image
+      run: docker push ${{ env.DOCKER_USERNAME }}/project-${{ env.PROJECT_ID }}-${{ matrix.service.name }}:${{ matrix.service.tag }}

@@ -1,0 +1,92 @@
+﻿version: 1
+variables: []
+ports:
+- port: 80
+  targetPort: 5300
+  description: LangBot web UI and API
+- port: 7000
+  targetPort: 2280
+  description: Platform reverse connection port 2280
+- port: 7001
+  targetPort: 2281
+  description: Platform reverse connection port 2281
+- port: 7002
+  targetPort: 2282
+  description: Platform reverse connection port 2282
+- port: 7003
+  targetPort: 2283
+  description: Platform reverse connection port 2283
+- port: 7004
+  targetPort: 2284
+  description: Platform reverse connection port 2284
+- port: 7005
+  targetPort: 2285
+  description: Platform reverse connection port 2285
+volumes:
+- id: data
+  size: 5Gi
+  description: LangBot data (config, sqlite, logs)
+- id: plugins
+  size: 5Gi
+  description: Plugin runtime and marketplace plugin data
+services:
+- name: langbot
+  icon: https://docs.langbot.app/langbot-logo.png
+  dependencies:
+  - langbot-plugin-runtime
+  spec:
+    image: agentland/project-575321313-langbot:4.8.3
+    ports:
+    - id: web
+      portNumber: 5300
+      type: HTTP
+    - id: webhook-2280
+      portNumber: 2280
+      type: TCP
+    - id: webhook-2281
+      portNumber: 2281
+      type: TCP
+    - id: webhook-2282
+      portNumber: 2282
+      type: TCP
+    - id: webhook-2283
+      portNumber: 2283
+      type: TCP
+    - id: webhook-2284
+      portNumber: 2284
+      type: TCP
+    - id: webhook-2285
+      portNumber: 2285
+      type: TCP
+    volumeMounts:
+    - id: data
+      dir: /app/data
+    - id: plugins
+      dir: /app/data/plugins
+    env:
+      DOCKER_ENV: "true"
+      PLUGIN__RUNTIME_WS_URL: ws://langbot-plugin-runtime:5400/control/ws
+    cpuCores: 1
+    memoryGb: 2
+- name: langbot-plugin-runtime
+  icon: https://docs.langbot.app/langbot-logo.png
+  spec:
+    image: agentland/project-575321313-langbot-plugin-runtime:4.8.3
+    command:
+    - uv
+    - run
+    - --no-sync
+    - -m
+    - langbot_plugin.cli.__init__
+    - rt
+    ports:
+    - id: runtime
+      portNumber: 5400
+      type: TCP
+    volumeMounts:
+    - id: plugins
+      dir: /app/data/plugins
+    env:
+      DOCKER_ENV: "true"
+    cpuCores: 0.5
+    memoryGb: 1
